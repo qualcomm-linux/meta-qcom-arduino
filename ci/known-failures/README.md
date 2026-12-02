@@ -7,7 +7,7 @@ A listed test that passes is reported as an unexpected pass and counted
 as a failure, so remove the entry once its issue is fixed.
 
 The format is the one of the known failures lists of meta-qcom, read by
-its `test-job-summary` action.
+its `known-failures` action.
 
 The top-level keys are LAVA device types, as shown in the summary table
 (`monaco-arduino-monza` for ventuno-q, `qrb2210-arduino-imola` for
