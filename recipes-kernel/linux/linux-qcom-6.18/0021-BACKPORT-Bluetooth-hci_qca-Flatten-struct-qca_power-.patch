@@ -1,8 +1,8 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Loic Poulain <loic.poulain@oss.qualcomm.com>
-Date: Fri, 4 Sep 2026 17:42:24 +0200
-Subject: [PATCH] Bluetooth: hci_qca: Flatten struct qca_power
- into struct qca_serdev
+Date: Mon, 23 Nov 2026 14:56:13 +0100
+Subject: [PATCH] BACKPORT: Bluetooth: hci_qca: Flatten struct qca_power into
+ struct qca_serdev
 
 struct qca_power currently only groups a handful of fields
 (vreg_bulk, num_vregs, vregs_on, pwrseq) that are exclusively used
@@ -15,22 +15,25 @@ struct qca_serdev, updating qca_init_regulators() to take a
 struct qca_serdev pointer instead. No functional change intended.
 
 Suggested-by: Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com>
-Link: https://lore.kernel.org/r/20260904-monza-wireless-v6-9-d8c5042b3efd@oss.qualcomm.com
-Signed-off-by: Loic Poulain <loic.poulain@oss.qualcomm.com>
 Reviewed-by: Bartosz Golaszewski <bartosz.golaszewski@oss.qualcomm.com>
 Reviewed-by: Manivannan Sadhasivam <manivannan.sadhasivam@oss.qualcomm.com>
-[rsalveti: use pwrseq_power_on()/pwrseq_power_off() and qca_power_shutdown(), as the
- pwrseq_enable()/pwrseq_disable() and qca_power_off() renames are not on
- this branch; the SoC switches also list QCC2072 here]
+Signed-off-by: Loic Poulain <loic.poulain@oss.qualcomm.com>
+Signed-off-by: Luiz Augusto von Dentz <luiz.von.dentz@intel.com>
+(cherry picked from commit 1aa260b3e337fc33e71dacebcba90544826039bb)
+Link: https://lore.kernel.org/r/20261123-monza-wireless-v9-6-450d7d764aea@oss.qualcomm.com
+[rsalveti: add the Link: trailer, which the upstream commit is missing]
+[rsalveti: use pwrseq_power_on()/pwrseq_power_off(), as the
+ pwrseq_enable()/pwrseq_disable() rename is not on this branch, and
+ devm_kcalloc(), as devm_kzalloc_objs() is not either]
 Signed-off-by: Ricardo Salveti <ricardo.salveti@oss.qualcomm.com>
 
-Upstream-Status: Submitted [https://lore.kernel.org/r/20260904-monza-wireless-v6-9-d8c5042b3efd@oss.qualcomm.com]
+Upstream-Status: Submitted [https://github.com/qualcomm-linux/kernel/pull/1665]
 ---
- drivers/bluetooth/hci_qca.c | 91 ++++++++++++++++---------------------
- 1 file changed, 39 insertions(+), 52 deletions(-)
+ drivers/bluetooth/hci_qca.c | 93 ++++++++++++++++---------------------
+ 1 file changed, 39 insertions(+), 54 deletions(-)
 
 diff --git a/drivers/bluetooth/hci_qca.c b/drivers/bluetooth/hci_qca.c
-index d89615caa128..5c8e5695389a 100644
+index c4931d4f3161..68378caf5613 100644
 --- a/drivers/bluetooth/hci_qca.c
 +++ b/drivers/bluetooth/hci_qca.c
 @@ -212,21 +212,16 @@ struct qca_device_data {
@@ -59,7 +62,7 @@ index d89615caa128..5c8e5695389a 100644
  	u32 init_speed;
  	u32 oper_speed;
  	bool bdaddr_property_broken;
-@@ -1781,7 +1776,7 @@ static int qca_regulator_init(struct hci_uart *hu)
+@@ -1808,7 +1803,7 @@ static int qca_regulator_init(struct hci_uart *hu)
  	 */
  	qcadev = serdev_device_get_drvdata(hu->serdev);
  
@@ -68,18 +71,16 @@ index d89615caa128..5c8e5695389a 100644
  		qca_port_close(hu);
  		ret = qca_regulator_enable(qcadev);
  		if (ret)
-@@ -1879,8 +1874,8 @@ static int qca_power_on(struct hci_dev *hdev)
- 			msleep(150);
- 		}
+@@ -1886,7 +1881,7 @@ static int qca_power_on(struct hci_dev *hdev)
  
--		if (qcadev->bt_power.pwrseq)
--			pwrseq_power_on(qcadev->bt_power.pwrseq);
-+		if (qcadev->pwrseq)
-+			pwrseq_power_on(qcadev->pwrseq);
+ 	qcadev = serdev_device_get_drvdata(hu->serdev);
+ 
+-	if (qcadev->bt_power.pwrseq) {
++	if (qcadev->pwrseq) {
+ 		ret = qca_regulator_init(hu);
+ 		goto done;
  	}
- 
- 	clear_bit(QCA_BT_OFF, &qca->flags);
-@@ -2242,7 +2237,6 @@ static void qca_power_shutdown(struct hci_uart *hu)
+@@ -2279,7 +2274,6 @@ static void qca_power_shutdown(struct hci_uart *hu)
  	unsigned long flags;
  	enum qca_btsoc_type soc_type = qca_soc_type(hu);
  	bool sw_ctrl_state;
@@ -87,7 +88,7 @@ index d89615caa128..5c8e5695389a 100644
  
  	/* From this point we go into power off state. But serial port may
  	 * still be open, stop queueing the IBS data and flush all the buffered
-@@ -2260,7 +2254,6 @@ static void qca_power_shutdown(struct hci_uart *hu)
+@@ -2297,7 +2291,6 @@ static void qca_power_shutdown(struct hci_uart *hu)
  		return;
  
  	qcadev = serdev_device_get_drvdata(hu->serdev);
@@ -95,7 +96,7 @@ index d89615caa128..5c8e5695389a 100644
  
  	switch (soc_type) {
  	case QCA_WCN3988:
-@@ -2274,8 +2267,8 @@ static void qca_power_shutdown(struct hci_uart *hu)
+@@ -2317,8 +2310,8 @@ static void qca_power_shutdown(struct hci_uart *hu)
  		break;
  	}
  
@@ -106,7 +107,7 @@ index d89615caa128..5c8e5695389a 100644
  		set_bit(QCA_BT_OFF, &qca->flags);
  		return;
          }
-@@ -2332,23 +2325,22 @@ static int qca_power_off(struct hci_dev *hdev)
+@@ -2376,23 +2369,22 @@ static int qca_power_off(struct hci_dev *hdev)
  
  static int qca_regulator_enable(struct qca_serdev *qcadev)
  {
@@ -136,7 +137,7 @@ index d89615caa128..5c8e5695389a 100644
  
  	ret = clk_prepare_enable(qcadev->susclk);
  	if (ret)
-@@ -2359,38 +2351,35 @@ static int qca_regulator_enable(struct qca_serdev *qcadev)
+@@ -2403,38 +2395,35 @@ static int qca_regulator_enable(struct qca_serdev *qcadev)
  
  static void qca_regulator_disable(struct qca_serdev *qcadev)
  {
@@ -161,8 +162,9 @@ index d89615caa128..5c8e5695389a 100644
  }
  
 -static int qca_init_regulators(struct qca_power *qca,
+-				const struct qca_vreg *vregs, size_t num_vregs)
 +static int qca_init_regulators(struct qca_serdev *qcadev,
- 				const struct qca_vreg *vregs, size_t num_vregs)
++			       const struct qca_vreg *vregs, size_t num_vregs)
  {
 +	struct device *dev = &qcadev->serdev_hu.serdev->dev;
  	struct regulator_bulk_data *bulk;
@@ -182,7 +184,7 @@ index d89615caa128..5c8e5695389a 100644
  	if (ret < 0)
  		return ret;
  
-@@ -2400,8 +2389,8 @@ static int qca_init_regulators(struct qca_power *qca,
+@@ -2444,8 +2433,8 @@ static int qca_init_regulators(struct qca_power *qca,
  			return ret;
  	}
  
@@ -193,7 +195,7 @@ index d89615caa128..5c8e5695389a 100644
  
  	return 0;
  }
-@@ -2429,7 +2418,7 @@ static int qca_serdev_get_m2_pwrseq(struct qca_serdev *qcadev)
+@@ -2488,7 +2477,7 @@ static int qca_serdev_get_m2_pwrseq(struct qca_serdev *qcadev)
  	if (IS_ERR(pwrseq))
  		return PTR_ERR(pwrseq);
  
@@ -202,25 +204,26 @@ index d89615caa128..5c8e5695389a 100644
  
  	return devm_add_action_or_reset(&serdev->dev, qca_serdev_put_pwrseq, pwrseq);
  }
-@@ -2479,7 +2468,7 @@ static int qca_serdev_probe(struct serdev_device *serdev)
- 	case QCA_WCN6855:
- 	case QCA_WCN7850:
- 		/* M.2 connector modules are powered by the pwrseq acquired above. */
--		if (qcadev->bt_power.pwrseq)
-+		if (qcadev->pwrseq)
- 			break;
+@@ -2531,7 +2520,7 @@ static int qca_serdev_probe(struct serdev_device *serdev)
+ 	 * A module behind a connector is powered entirely by the
+ 	 * connector's power sequencer.
+ 	 */
+-	if (qcadev->bt_power.pwrseq)
++	if (qcadev->pwrseq)
+ 		goto power_ctrl_done;
  
- 		if (!device_property_present(&serdev->dev, "enable-gpios")) {
-@@ -2489,7 +2478,7 @@ static int qca_serdev_probe(struct serdev_device *serdev)
+ 	switch (qcadev->btsoc_type) {
+@@ -2552,8 +2541,7 @@ static int qca_serdev_probe(struct serdev_device *serdev)
  			 * let's use the power sequencer. Otherwise, let's
  			 * drive everything ourselves.
  			 */
 -			qcadev->bt_power.pwrseq = devm_pwrseq_get(&serdev->dev,
-+			qcadev->pwrseq = devm_pwrseq_get(&serdev->dev,
- 								  "bluetooth");
+-								  "bluetooth");
++			qcadev->pwrseq = devm_pwrseq_get(&serdev->dev, "bluetooth");
  
  			/*
-@@ -2498,21 +2487,20 @@ static int qca_serdev_probe(struct serdev_device *serdev)
+ 			 * Some modules have BT_EN enabled via a hardware pull-up,
+@@ -2561,21 +2549,20 @@ static int qca_serdev_probe(struct serdev_device *serdev)
  			 * through the power sequence. In such cases, fall through
  			 * to follow the legacy flow.
  			 */
@@ -246,24 +249,24 @@ index d89615caa128..5c8e5695389a 100644
  
  		qcadev->bt_en = devm_gpiod_get_optional(&serdev->dev, "enable",
  					       GPIOD_OUT_LOW);
-@@ -2548,10 +2536,10 @@ static int qca_serdev_probe(struct serdev_device *serdev)
+@@ -2613,10 +2600,9 @@ static int qca_serdev_probe(struct serdev_device *serdev)
  
  	case QCA_QCA6390:
  		if (dev_of_node(&serdev->dev)) {
 -			qcadev->bt_power.pwrseq = devm_pwrseq_get(&serdev->dev,
-+			qcadev->pwrseq = devm_pwrseq_get(&serdev->dev,
- 								  "bluetooth");
+-								  "bluetooth");
 -			if (IS_ERR(qcadev->bt_power.pwrseq))
 -				return PTR_ERR(qcadev->bt_power.pwrseq);
++			qcadev->pwrseq = devm_pwrseq_get(&serdev->dev, "bluetooth");
 +			if (IS_ERR(qcadev->pwrseq))
 +				return PTR_ERR(qcadev->pwrseq);
  			break;
  		}
  		fallthrough;
-@@ -2575,16 +2563,16 @@ static int qca_serdev_probe(struct serdev_device *serdev)
- 		}
+@@ -2641,20 +2627,20 @@ static int qca_serdev_probe(struct serdev_device *serdev)
  	}
  
+ power_ctrl_done:
 -	if (qcadev->bt_power.pwrseq) {
 -		bt_en_available = pwrseq_is_controllable(qcadev->bt_power.pwrseq);
 +	if (qcadev->pwrseq) {
@@ -274,14 +277,18 @@ index d89615caa128..5c8e5695389a 100644
  			 * The descriptor itself is still released by devres,
  			 * so dropping the handle here is not a leak.
  			 */
--			pwrseq_power_on(qcadev->bt_power.pwrseq);
+-			err = pwrseq_power_on(qcadev->bt_power.pwrseq);
++			err = pwrseq_power_on(qcadev->pwrseq);
+ 			if (err)
+ 				return dev_err_probe(&serdev->dev, err,
+ 						     "failed to power on BT device\n");
+ 
 -			qcadev->bt_power.pwrseq = NULL;
-+			pwrseq_power_on(qcadev->pwrseq);
 +			qcadev->pwrseq = NULL;
  		}
  	}
  
-@@ -2622,7 +2610,6 @@ static int qca_serdev_probe(struct serdev_device *serdev)
+@@ -2692,7 +2678,6 @@ static int qca_serdev_probe(struct serdev_device *serdev)
  static void qca_serdev_remove(struct serdev_device *serdev)
  {
  	struct qca_serdev *qcadev = serdev_device_get_drvdata(serdev);
@@ -289,7 +296,7 @@ index d89615caa128..5c8e5695389a 100644
  
  	switch (qcadev->btsoc_type) {
  	case QCA_QCC2072:
-@@ -2633,7 +2620,7 @@ static void qca_serdev_remove(struct serdev_device *serdev)
+@@ -2704,7 +2689,7 @@ static void qca_serdev_remove(struct serdev_device *serdev)
  	case QCA_QCA2066:
  	case QCA_WCN6855:
  	case QCA_WCN7850:

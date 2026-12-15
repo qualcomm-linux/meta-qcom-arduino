@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Loic Poulain <loic.poulain@oss.qualcomm.com>
 Date: Fri, 4 Sep 2026 17:42:19 +0200
-Subject: [PATCH] power: sequencing: pcie-m2: Report power
+Subject: [PATCH] UPSTREAM: power: sequencing: pcie-m2: Report power
  controllability
 
 The M.2 Key E connector gates/resets its functions through the
@@ -22,10 +22,9 @@ Signed-off-by: Loic Poulain <loic.poulain@oss.qualcomm.com>
 Link: https://patch.msgid.link/20260904-monza-wireless-v6-4-d8c5042b3efd@oss.qualcomm.com
 Signed-off-by: Bartosz Golaszewski <bartosz.golaszewski@oss.qualcomm.com>
 (cherry picked from commit 48925a1d5e569735031bcc2f2c19e6ce7a38e424)
-
 Signed-off-by: Ricardo Salveti <ricardo.salveti@oss.qualcomm.com>
 
-Upstream-Status: Backport [https://git.kernel.org/brgl/c/48925a1d5e569735031bcc2f2c19e6ce7a38e424]
+Upstream-Status: Submitted [https://github.com/qualcomm-linux/kernel/pull/1665]
 ---
  drivers/power/sequencing/pwrseq-pcie-m2.c | 26 +++++++++++++++++++++++
  1 file changed, 26 insertions(+)

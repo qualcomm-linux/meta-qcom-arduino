@@ -1,8 +1,8 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Loic Poulain <loic.poulain@oss.qualcomm.com>
-Date: Fri, 4 Sep 2026 17:42:26 +0200
-Subject: [PATCH] arm64: dts: qcom: monaco-arduino-monza: Add
- QCA2066 M.2 WiFi/BT support
+Date: Mon, 23 Nov 2026 14:56:15 +0100
+Subject: [PATCH] arm64: dts: qcom: monaco-arduino-monza: Add QCA2066 M.2
+ WiFi/BT support
 
 Add support for the QCA2066 (QCNFA765) WiFi/Bluetooth module on the
 Arduino VENTUNO Q board. The module is interfaced via LGA and is
@@ -23,22 +23,22 @@ Reviewed-by: Konrad Dybcio <konrad.dybcio@oss.qualcomm.com>
 Reviewed-by: Dmitry Baryshkov <dmitry.baryshkov@oss.qualcomm.com>
 Reviewed-by: Manivannan Sadhasivam <mani@kernel.org>
 Reviewed-by: Bartosz Golaszewski <bartosz.golaszewski@oss.qualcomm.com>
-Link: https://lore.kernel.org/r/20260904-monza-wireless-v6-11-d8c5042b3efd@oss.qualcomm.com
+Link: https://lore.kernel.org/r/20261123-monza-wireless-v9-8-450d7d764aea@oss.qualcomm.com
 Signed-off-by: Loic Poulain <loic.poulain@oss.qualcomm.com>
 [rsalveti: nest the new pcie@1,0 port next to pci@2,0 under pci@0,0, as the
  pci@ -> pcie@ node rename is not part of this branch]
 Signed-off-by: Ricardo Salveti <ricardo.salveti@oss.qualcomm.com>
 
-Upstream-Status: Submitted [https://lore.kernel.org/r/20260904-monza-wireless-v6-11-d8c5042b3efd@oss.qualcomm.com]
+Upstream-Status: Submitted [https://lore.kernel.org/r/20261123-monza-wireless-v9-8-450d7d764aea@oss.qualcomm.com]
 ---
  .../boot/dts/qcom/monaco-arduino-monza.dts    | 64 +++++++++++++++++--
  1 file changed, 60 insertions(+), 4 deletions(-)
 
 diff --git a/arch/arm64/boot/dts/qcom/monaco-arduino-monza.dts b/arch/arm64/boot/dts/qcom/monaco-arduino-monza.dts
-index d1346ca5dd4e..e3705699e11e 100644
+index 48a8afce9d13..ec9af71e0b7b 100644
 --- a/arch/arm64/boot/dts/qcom/monaco-arduino-monza.dts
 +++ b/arch/arm64/boot/dts/qcom/monaco-arduino-monza.dts
-@@ -169,6 +169,40 @@ vreg_nvme: regulator-3p3-m2 {
+@@ -178,6 +178,40 @@ vreg_nvme: regulator-3p3-m2 {
  		enable-active-high;
  		startup-delay-us = <20000>;
  	};
@@ -79,7 +79,7 @@ index d1346ca5dd4e..e3705699e11e 100644
  };
  
  &cci1 {
-@@ -429,6 +463,22 @@ pci@0,0 {
+@@ -541,6 +575,22 @@ pci@0,0 {
  		ranges;
  		reg = <0x010000 0x00 0x00 0x00 0x00>;
  
@@ -102,7 +102,7 @@ index d1346ca5dd4e..e3705699e11e 100644
  		pci@2,0 {
  			#address-cells = <3>;
  			#size-cells = <2>;
-@@ -523,6 +573,12 @@ max98091_default: max98091-default-state {
+@@ -694,6 +744,12 @@ max98091_default: max98091-default-state {
  		bias-pull-up;
  	};
  
@@ -115,7 +115,7 @@ index d1346ca5dd4e..e3705699e11e 100644
  	pcie1_default_state: pcie1-default-state {
  		wake-pins {
  			pins = "gpio21";
-@@ -566,10 +622,10 @@ &uart7 {
+@@ -745,10 +801,10 @@ &uart7 {
  &uart10 {
  	status = "okay";
  

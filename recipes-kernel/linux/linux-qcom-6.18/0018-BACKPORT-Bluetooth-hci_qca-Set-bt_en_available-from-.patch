@@ -1,8 +1,8 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Loic Poulain <loic.poulain@oss.qualcomm.com>
-Date: Fri, 4 Sep 2026 17:42:21 +0200
-Subject: [PATCH] Bluetooth: hci_qca: Set 'bt_en_available'
- based on pwrseq power controllability
+Date: Mon, 23 Nov 2026 14:56:10 +0100
+Subject: [PATCH] BACKPORT: Bluetooth: hci_qca: Set 'bt_en_available' from
+ pwrseq controllability
 
 A Bluetooth device only needs the non-persistent setup if the host can
 gate its power, so that it is actually reset on the next power-on. When the
@@ -22,26 +22,31 @@ and handles the always-on case.
 Reviewed-by: Manivannan Sadhasivam <mani@kernel.org>
 Reviewed-by: Bartosz Golaszewski <bartosz.golaszewski@oss.qualcomm.com>
 Reviewed-by: Manivannan Sadhasivam <manivannan.sadhasivam@oss.qualcomm.com>
-Link: https://lore.kernel.org/r/20260904-monza-wireless-v6-6-d8c5042b3efd@oss.qualcomm.com
 Signed-off-by: Loic Poulain <loic.poulain@oss.qualcomm.com>
+Signed-off-by: Luiz Augusto von Dentz <luiz.von.dentz@intel.com>
+(cherry picked from commit 94ad5c3c3c3c7a1a25b2f7cd93cd14fb6f19556c)
+Link: https://lore.kernel.org/r/20261123-monza-wireless-v9-3-450d7d764aea@oss.qualcomm.com
+[rsalveti: add the Link: trailer, which the upstream commit is missing]
+[rsalveti: use pwrseq_power_on(), as the pwrseq_enable() rename is not on this
+ branch]
 Signed-off-by: Ricardo Salveti <ricardo.salveti@oss.qualcomm.com>
 
-Upstream-Status: Submitted [https://lore.kernel.org/r/20260904-monza-wireless-v6-6-d8c5042b3efd@oss.qualcomm.com]
+Upstream-Status: Submitted [https://github.com/qualcomm-linux/kernel/pull/1665]
 ---
- drivers/bluetooth/hci_qca.c | 15 ++++++++++++++-
- 1 file changed, 14 insertions(+), 1 deletion(-)
+ drivers/bluetooth/hci_qca.c | 19 ++++++++++++++++++-
+ 1 file changed, 18 insertions(+), 1 deletion(-)
 
 diff --git a/drivers/bluetooth/hci_qca.c b/drivers/bluetooth/hci_qca.c
-index ec0a6d9bf72e..562218dfab68 100644
+index 359a953e4cec..a18d3eec7107 100644
 --- a/drivers/bluetooth/hci_qca.c
 +++ b/drivers/bluetooth/hci_qca.c
-@@ -2568,7 +2568,20 @@ static int qca_serdev_probe(struct serdev_device *serdev)
+@@ -2648,7 +2648,24 @@ static int qca_serdev_probe(struct serdev_device *serdev)
  			return PTR_ERR(qcadev->susclk);
  		}
  	}
 -	
 +
-+	if (qcadev->bt_power->pwrseq) {
++	if (qcadev->bt_power && qcadev->bt_power->pwrseq) {
 +		bt_en_available = pwrseq_is_controllable(qcadev->bt_power->pwrseq);
 +		if (!bt_en_available) {
 +			/* The host cannot gate the BT power individually.
@@ -49,7 +54,11 @@ index ec0a6d9bf72e..562218dfab68 100644
 +			 * The descriptor itself is still released by devres,
 +			 * so dropping the handle here is not a leak.
 +			 */
-+			pwrseq_power_on(qcadev->bt_power->pwrseq);
++			err = pwrseq_power_on(qcadev->bt_power->pwrseq);
++			if (err)
++				return dev_err_probe(&serdev->dev, err,
++						     "failed to power on BT device\n");
++
 +			qcadev->bt_power->pwrseq = NULL;
 +		}
 +	}

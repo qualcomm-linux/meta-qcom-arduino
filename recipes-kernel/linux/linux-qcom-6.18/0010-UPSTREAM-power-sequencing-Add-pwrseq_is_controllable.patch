@@ -1,8 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Loic Poulain <loic.poulain@oss.qualcomm.com>
 Date: Fri, 4 Sep 2026 17:42:18 +0200
-Subject: [PATCH] power: sequencing: Add
- pwrseq_is_controllable() API
+Subject: [PATCH] UPSTREAM: power: sequencing: Add pwrseq_is_controllable() API
 
 On some boards a power sequencing target has no host-controllable enable
 for its function, for instance when the enable line is not wired up to a
@@ -33,10 +32,9 @@ Signed-off-by: Loic Poulain <loic.poulain@oss.qualcomm.com>
 Link: https://patch.msgid.link/20260904-monza-wireless-v6-3-d8c5042b3efd@oss.qualcomm.com
 Signed-off-by: Bartosz Golaszewski <bartosz.golaszewski@oss.qualcomm.com>
 (cherry picked from commit bf544a7a60e9eb45f3e22bd1a5184ccc16d75cc8)
-
 Signed-off-by: Ricardo Salveti <ricardo.salveti@oss.qualcomm.com>
 
-Upstream-Status: Backport [https://git.kernel.org/brgl/c/bf544a7a60e9eb45f3e22bd1a5184ccc16d75cc8]
+Upstream-Status: Submitted [https://github.com/qualcomm-linux/kernel/pull/1665]
 ---
  drivers/power/sequencing/core.c | 49 +++++++++++++++++++++++++++++++++
  include/linux/pwrseq/consumer.h |  7 +++++
@@ -44,10 +42,10 @@ Upstream-Status: Backport [https://git.kernel.org/brgl/c/bf544a7a60e9eb45f3e22bd
  3 files changed, 64 insertions(+)
 
 diff --git a/drivers/power/sequencing/core.c b/drivers/power/sequencing/core.c
-index ca86fe3d8eeb..0730c5c33775 100644
+index 61832ee0e29c..f2480c55cbe0 100644
 --- a/drivers/power/sequencing/core.c
 +++ b/drivers/power/sequencing/core.c
-@@ -182,12 +182,15 @@ static void pwrseq_unit_release(struct kref *ref)
+@@ -183,12 +183,15 @@ static void pwrseq_unit_release(struct kref *ref)
   *               the state lock has been released. It's useful for implementing
   *               boot-up delays without blocking other users from powering up
   *               using the same power sequencer.
@@ -63,7 +61,7 @@ index ca86fe3d8eeb..0730c5c33775 100644
  };
  
  static struct pwrseq_target *
-@@ -206,6 +209,7 @@ pwrseq_target_new(const struct pwrseq_target_data *data)
+@@ -207,6 +210,7 @@ pwrseq_target_new(const struct pwrseq_target_data *data)
  	}
  
  	target->post_enable = data->post_enable;
@@ -71,7 +69,7 @@ index ca86fe3d8eeb..0730c5c33775 100644
  
  	return target;
  }
-@@ -978,6 +982,51 @@ struct device *pwrseq_to_device(struct pwrseq_desc *desc)
+@@ -981,6 +985,51 @@ struct device *pwrseq_to_device(struct pwrseq_desc *desc)
  }
  EXPORT_SYMBOL_GPL(pwrseq_to_device);
  
