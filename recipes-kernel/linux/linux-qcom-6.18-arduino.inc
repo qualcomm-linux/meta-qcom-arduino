@@ -28,4 +28,5 @@ SRC_URI:append:ventuno-q = " \
     file://0022-FROMGIT-dt-bindings-connector-pcie-m2-e-Add-vendor-L.patch \
     file://0023-BACKPORT-arm64-defconfig-Enable-EMC2305-and-PCA963x-.patch \
     file://0024-arm64-dts-qcom-monaco-arduino-monza-Add-QCA2066-M.2-.patch \
+    file://0025-arm64-dts-qcom-monaco-Move-eMMC-CQE-support-from-SoC.patch \
 "
