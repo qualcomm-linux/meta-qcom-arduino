@@ -1,0 +1,43 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Monish Chunara <monish.chunara@oss.qualcomm.com>
+Date: Wed, 1 Jul 2026 13:47:13 +0530
+Subject: [PATCH] arm64: dts: qcom: monaco: Move eMMC CQE support from SoC to
+ board DT
+
+The Monaco SoC SDHC controller supports both eMMC and SD cards. However,
+the 'supports-cqe' property (Command Queue Engine) is specific to eMMC
+and conflicts with SD card operation.
+
+Remove 'supports-cqe' from the SoC device tree to ensure compatibility
+with SD cards. Simultaneously, add the property explicitly to the
+qcs8300-ride and monaco-monza-som board device tree, as this board uses
+the controller in eMMC mode.
+
+This ensures the SoC definition remains generic while enabling features
+correctly at the board level.
+
+Signed-off-by: Monish Chunara <monish.chunara@oss.qualcomm.com>
+Link: https://lore.kernel.org/r/20260701081715.2580329-2-monish.chunara@oss.qualcomm.com
+(cherry picked from commit b40712951cfdf85b0a236af55110b71fcaa3ea08, qcom-next)
+[rsalveti: only the monaco-monza-som.dtsi hunk; qcom-6.18.y carries the
+ rest of this patch as 923ea1995d5f, which dropped this hunk, so the eMMC
+ on the monza SoM runs without the command queue engine]
+Signed-off-by: Ricardo Salveti <ricardo.salveti@oss.qualcomm.com>
+
+Upstream-Status: Submitted [https://lore.kernel.org/r/20260701081715.2580329-2-monish.chunara@oss.qualcomm.com]
+---
+ arch/arm64/boot/dts/qcom/monaco-monza-som.dtsi | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/arch/arm64/boot/dts/qcom/monaco-monza-som.dtsi b/arch/arm64/boot/dts/qcom/monaco-monza-som.dtsi
+index 7012ed5e1232..bae1040eafe1 100644
+--- a/arch/arm64/boot/dts/qcom/monaco-monza-som.dtsi
++++ b/arch/arm64/boot/dts/qcom/monaco-monza-som.dtsi
+@@ -279,6 +279,7 @@ &sdhc_1 {
+ 	mmc-hs400-1_8v;
+ 	mmc-hs400-enhanced-strobe;
+ 
++	supports-cqe;
+ 	no-sd;
+ 	no-sdio;
+ 	non-removable;

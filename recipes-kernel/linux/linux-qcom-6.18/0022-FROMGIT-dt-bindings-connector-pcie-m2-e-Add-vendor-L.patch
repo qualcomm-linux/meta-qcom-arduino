@@ -1,8 +1,8 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Loic Poulain <loic.poulain@oss.qualcomm.com>
-Date: Fri, 4 Sep 2026 17:42:25 +0200
-Subject: [PATCH] dt-bindings: connector: pcie-m2-e: Add vendor
- LGA connector compatible
+Date: Mon, 23 Nov 2026 14:56:14 +0100
+Subject: [PATCH] FROMGIT: dt-bindings: connector: pcie-m2-e: Add vendor LGA
+ connector compatible
 
 Some modules (e.g. the Qualcomm QCA2066/QCNFA765) expose the same M.2
 Key E interface signals but are physically soldered as an LGA package
@@ -20,11 +20,14 @@ The Lenovo Thinkpad T14s.
 Reviewed-by: Krzysztof Kozlowski <krzysztof.kozlowski@oss.qualcomm.com>
 Reviewed-by: Manivannan Sadhasivam <mani@kernel.org>
 Reviewed-by: Bartosz Golaszewski <bartosz.golaszewski@oss.qualcomm.com>
-Link: https://lore.kernel.org/r/20260904-monza-wireless-v6-10-d8c5042b3efd@oss.qualcomm.com
 Signed-off-by: Loic Poulain <loic.poulain@oss.qualcomm.com>
+Signed-off-by: Luiz Augusto von Dentz <luiz.von.dentz@intel.com>
+(cherry picked from commit 7dee769b0cbef15483062fbfbfaa42728ad09c55)
+Link: https://lore.kernel.org/r/20261123-monza-wireless-v9-7-450d7d764aea@oss.qualcomm.com
+[rsalveti: add the Link: trailer, which the upstream commit is missing]
 Signed-off-by: Ricardo Salveti <ricardo.salveti@oss.qualcomm.com>
 
-Upstream-Status: Submitted [https://lore.kernel.org/r/20260904-monza-wireless-v6-10-d8c5042b3efd@oss.qualcomm.com]
+Upstream-Status: Submitted [https://github.com/qualcomm-linux/kernel/pull/1665]
 ---
  .../bindings/connector/pcie-m2-e-connector.yaml           | 8 +++++++-
  1 file changed, 7 insertions(+), 1 deletion(-)

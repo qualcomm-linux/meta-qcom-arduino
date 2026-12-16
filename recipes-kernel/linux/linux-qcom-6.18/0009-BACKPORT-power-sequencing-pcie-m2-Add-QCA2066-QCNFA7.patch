@@ -1,8 +1,8 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Loic Poulain <loic.poulain@oss.qualcomm.com>
 Date: Thu, 2 Jul 2026 12:46:14 +0200
-Subject: [PATCH] power: sequencing: pcie-m2: Add QCA2066
- (QCNFA765) BT serdev ID
+Subject: [PATCH] BACKPORT: power: sequencing: pcie-m2: Add QCA2066 (QCNFA765)
+ BT serdev ID
 
 Add PCI IDs for Qualcomm QCA2066/QCNFA765 to the M.2 serdev ID table,
 mapping it to the qcom,qca2066-bt compatible string.
@@ -20,10 +20,11 @@ Link: https://patch.msgid.link/20260702-monza-wireless-v2-2-7b56e2a6a6d4@oss.qua
 Signed-off-by: Bartosz Golaszewski <bartosz.golaszewski@oss.qualcomm.com>
 (cherry picked from commit 1656f4f2eb45d9f18515ac00657a2494719fa065)
 [rsalveti: context-only conflict; the NXP 88W8987 entries that precede the
- new one upstream are not on this branch]
+ new one upstream are not on this branch, and the WCN6855/WCN7850 entries
+ that follow it already match by subsystem ID here (5a9cc29d9d9d)]
 Signed-off-by: Ricardo Salveti <ricardo.salveti@oss.qualcomm.com>
 
-Upstream-Status: Backport [https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=1656f4f2eb45d9f18515ac00657a2494719fa065]
+Upstream-Status: Submitted [https://github.com/qualcomm-linux/kernel/pull/1665]
 ---
  drivers/power/sequencing/pwrseq-pcie-m2.c | 2 ++
  1 file changed, 2 insertions(+)

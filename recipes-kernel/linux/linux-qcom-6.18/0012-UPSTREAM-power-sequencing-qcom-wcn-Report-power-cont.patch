@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Loic Poulain <loic.poulain@oss.qualcomm.com>
 Date: Fri, 4 Sep 2026 17:42:20 +0200
-Subject: [PATCH] power: sequencing: qcom-wcn: Report power
+Subject: [PATCH] UPSTREAM: power: sequencing: qcom-wcn: Report power
  controllability
 
 The "bluetooth" and "wlan" targets drive the BT_EN and WLAN_EN GPIOs to
@@ -20,19 +20,18 @@ Signed-off-by: Loic Poulain <loic.poulain@oss.qualcomm.com>
 Link: https://patch.msgid.link/20260904-monza-wireless-v6-5-d8c5042b3efd@oss.qualcomm.com
 Signed-off-by: Bartosz Golaszewski <bartosz.golaszewski@oss.qualcomm.com>
 (cherry picked from commit 295eeaf2c6543f746c1c7d9871f6d2f71a7ed4cc)
-
 Signed-off-by: Ricardo Salveti <ricardo.salveti@oss.qualcomm.com>
 
-Upstream-Status: Backport [https://git.kernel.org/brgl/c/295eeaf2c6543f746c1c7d9871f6d2f71a7ed4cc]
+Upstream-Status: Submitted [https://github.com/qualcomm-linux/kernel/pull/1665]
 ---
  drivers/power/sequencing/pwrseq-qcom-wcn.c | 30 ++++++++++++++++++++++
  1 file changed, 30 insertions(+)
 
 diff --git a/drivers/power/sequencing/pwrseq-qcom-wcn.c b/drivers/power/sequencing/pwrseq-qcom-wcn.c
-index c5071708e85e..6b93959e195d 100644
+index ece1ca00e290..929c33dd2ff6 100644
 --- a/drivers/power/sequencing/pwrseq-qcom-wcn.c
 +++ b/drivers/power/sequencing/pwrseq-qcom-wcn.c
-@@ -183,6 +183,19 @@ static int pwrseq_qcom_wcn_bt_disable(struct pwrseq_device *pwrseq)
+@@ -186,6 +186,19 @@ static int pwrseq_qcom_wcn_bt_disable(struct pwrseq_device *pwrseq)
  	return 0;
  }
  
@@ -52,7 +51,7 @@ index c5071708e85e..6b93959e195d 100644
  static const struct pwrseq_unit_data pwrseq_qcom_wcn_bt_unit_data = {
  	.name = "bluetooth-enable",
  	.deps = pwrseq_qcom_wcn_unit_deps,
-@@ -217,6 +230,19 @@ static int pwrseq_qcom_wcn_wlan_disable(struct pwrseq_device *pwrseq)
+@@ -220,6 +233,19 @@ static int pwrseq_qcom_wcn_wlan_disable(struct pwrseq_device *pwrseq)
  	return 0;
  }
  
@@ -72,7 +71,7 @@ index c5071708e85e..6b93959e195d 100644
  static const struct pwrseq_unit_data pwrseq_qcom_wcn_wlan_unit_data = {
  	.name = "wlan-enable",
  	.deps = pwrseq_qcom_wcn_unit_deps,
-@@ -257,12 +283,14 @@ static const struct pwrseq_target_data pwrseq_qcom_wcn_bt_target_data = {
+@@ -260,12 +286,14 @@ static const struct pwrseq_target_data pwrseq_qcom_wcn_bt_target_data = {
  	.name = "bluetooth",
  	.unit = &pwrseq_qcom_wcn_bt_unit_data,
  	.post_enable = pwrseq_qcom_wcn_pwup_delay,
@@ -87,7 +86,7 @@ index c5071708e85e..6b93959e195d 100644
  };
  
  /* There are no separate BT and WLAN enablement pins */
-@@ -280,12 +308,14 @@ static const struct pwrseq_target_data pwrseq_qcom_wcn6855_bt_target_data = {
+@@ -283,12 +311,14 @@ static const struct pwrseq_target_data pwrseq_qcom_wcn6855_bt_target_data = {
  	.name = "bluetooth",
  	.unit = &pwrseq_qcom_wcn6855_bt_unit_data,
  	.post_enable = pwrseq_qcom_wcn6855_xo_clk_deassert,

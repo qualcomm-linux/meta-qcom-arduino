@@ -1,0 +1,106 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Loic Poulain <loic.poulain@oss.qualcomm.com>
+Date: Mon, 3 Aug 2026 13:55:57 +0200
+Subject: [PATCH] UPSTREAM: arm64: dts: qcom: monaco-arduino-monza: Rework fan
+ cooling map
+
+The fan thermal zone previously had a single "active" trip at 32C mapped
+to the fan over the full cooling range (<&fan 0 THERMAL_NO_LIMIT>). With
+the default step_wise governor this only ramps the fan one step per poll
+according to the thermal trend, so the fan speed tracked whether the
+temperature was rising or falling rather than the temperature itself.
+
+A visible consequence is at boot/reboot: if the board comes up already
+hot but thermally stable (temperature above the trip but not rising),
+step_wise sees no upward trend and leaves the fan at a low or zero
+cooling state, so the fan stays slow despite the high temperature.
+
+Replace it with a ladder of active trips that each pin the fan to a fixed
+cooling state (lower == upper in the cooling-maps), turning the fan speed
+into a function of the actual temperature band. The multiple trips also
+give the tsens hardware several thresholds to raise an interrupt on, so
+the fan is re-evaluated whenever the temperature crosses a band boundary
+instead of only when leaving the single operating point. The zone is now
+purely interrupt driven, so the polling-delay is dropped.
+
+This also shifts fan enablement to a higher starting point: the fan now
+first engages at 50C rather than 32C as the fan was spinning almost all
+the time at such low threshold. The values are picked based on empirical
+board testing.
+
+Signed-off-by: Loic Poulain <loic.poulain@oss.qualcomm.com>
+Reviewed-by: Konrad Dybcio <konrad.dybcio@oss.qualcomm.com>
+Link: https://patch.msgid.link/20260803-fix-fan-monza-v2-1-c10af16c552c@oss.qualcomm.com
+Signed-off-by: Bjorn Andersson <andersson@kernel.org>
+(cherry picked from commit 4e7a6ce7925c463f9e888c87a1a40e68db8a32a9)
+Signed-off-by: Ricardo Salveti <ricardo.salveti@oss.qualcomm.com>
+
+Upstream-Status: Submitted [https://github.com/qualcomm-linux/kernel/pull/1665]
+---
+ .../boot/dts/qcom/monaco-arduino-monza.dts    | 47 +++++++++++++++----
+ 1 file changed, 39 insertions(+), 8 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/qcom/monaco-arduino-monza.dts b/arch/arm64/boot/dts/qcom/monaco-arduino-monza.dts
+index b9063513aded..48a8afce9d13 100644
+--- a/arch/arm64/boot/dts/qcom/monaco-arduino-monza.dts
++++ b/arch/arm64/boot/dts/qcom/monaco-arduino-monza.dts
+@@ -564,20 +564,51 @@ &pcieport1 {
+ 
+ &thermal_zones {
+ 	cpuss-0-0-thermal {
+-		polling-delay = <2000>;
+-
+ 		trips {
+-			cpuss0_active: cpuss-active {
+-				temperature = <32000>;
+-				hysteresis = <2000>;
++			cpuss0_active0: cpuss-active0 {
++				temperature = <50000>;
++				hysteresis = <4000>;
++				type = "active";
++			};
++
++			cpuss0_active1: cpuss-active1 {
++				temperature = <60000>;
++				hysteresis = <4000>;
++				type = "active";
++			};
++
++			cpuss0_active2: cpuss-active2 {
++				temperature = <70000>;
++				hysteresis = <4000>;
++				type = "active";
++			};
++
++			cpuss0_active3: cpuss-active3 {
++				temperature = <80000>;
++				hysteresis = <4000>;
+ 				type = "active";
+ 			};
+ 		};
+ 
+ 		cooling-maps {
+-			map-active {
+-				trip = <&cpuss0_active>;
+-				cooling-device = <&fan 0 THERMAL_NO_LIMIT>;
++			map-active0 {
++				trip = <&cpuss0_active0>;
++				cooling-device = <&fan 4 4>;
++			};
++
++			map-active1 {
++				trip = <&cpuss0_active1>;
++				cooling-device = <&fan 6 6>;
++			};
++
++			map-active2 {
++				trip = <&cpuss0_active2>;
++				cooling-device = <&fan 8 8>;
++			};
++
++			map-active3 {
++				trip = <&cpuss0_active3>;
++				cooling-device = <&fan 10 THERMAL_NO_LIMIT>;
+ 			};
+ 		};
+ 	};

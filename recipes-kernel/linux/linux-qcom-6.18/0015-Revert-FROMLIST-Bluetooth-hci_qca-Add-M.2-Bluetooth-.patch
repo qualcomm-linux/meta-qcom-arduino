@@ -1,0 +1,56 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ricardo Salveti <ricardo.salveti@oss.qualcomm.com>
+Date: Mon, 14 Dec 2026 22:17:00 -0300
+Subject: [PATCH] Revert "FROMLIST: Bluetooth: hci_qca: Add M.2 Bluetooth
+ device support using pwrseq"
+
+This reverts commit d4ce470cac3a9bc0d9cf8cf0afe4bdf602a934d5.
+
+The version merged in bluetooth-next (56b6491587cc) differs from this
+one: it checks that the serdev controller's OF graph port is connected
+to a remote node, instead of only testing whether a port is present,
+and it ties the pwrseq lifetime to the serdev device instead of the
+serdev controller. Revert this version so that the upstream commit can
+be applied as merged.
+
+The SoC switch in qca_serdev_probe() gained more case labels after this
+commit; the revert removes only the M.2 block and keeps them.
+
+Signed-off-by: Ricardo Salveti <ricardo.salveti@oss.qualcomm.com>
+
+Upstream-Status: Submitted [https://github.com/qualcomm-linux/kernel/pull/1665]
+---
+ drivers/bluetooth/hci_qca.c | 13 -------------
+ 1 file changed, 13 deletions(-)
+
+diff --git a/drivers/bluetooth/hci_qca.c b/drivers/bluetooth/hci_qca.c
+index b7efe7789980..26671fef0f45 100644
+--- a/drivers/bluetooth/hci_qca.c
++++ b/drivers/bluetooth/hci_qca.c
+@@ -26,7 +26,6 @@
+ #include <linux/mod_devicetable.h>
+ #include <linux/module.h>
+ #include <linux/of.h>
+-#include <linux/of_graph.h>
+ #include <linux/acpi.h>
+ #include <linux/platform_device.h>
+ #include <linux/pwrseq/consumer.h>
+@@ -2506,18 +2505,6 @@ static int qca_serdev_probe(struct serdev_device *serdev)
+ 	case QCA_QCA2066:
+ 	case QCA_WCN6855:
+ 	case QCA_WCN7850:
+-		/*
+-		 * OF graph link is only present for BT devices attached through
+-		 * the M.2 Key E connector.
+-		 */
+-		if (of_graph_is_present(dev_of_node(&serdev->ctrl->dev))) {
+-			qcadev->bt_power->pwrseq = devm_pwrseq_get(&serdev->ctrl->dev,
+-								   "uart");
+-			if (IS_ERR(qcadev->bt_power->pwrseq))
+-				return PTR_ERR(qcadev->bt_power->pwrseq);
+-			break;
+-		}
+-
+ 		if (!device_property_present(&serdev->dev, "enable-gpios")) {
+ 			/*
+ 			 * Backward compatibility with old DT sources. If the
