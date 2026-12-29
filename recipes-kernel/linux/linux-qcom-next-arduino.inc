@@ -10,4 +10,5 @@ SRC_URI:append:uno-q = " \
 
 SRC_URI:append:ventuno-q = " \
     file://0002-arm64-dts-qcom-monaco-arduino-monza-Add-QCA2066-M.2-WiFi-BT.patch \
+    file://0003-net-stmmac-advertise-integrated-PCS-interfaces-to-phylink.patch \
 "

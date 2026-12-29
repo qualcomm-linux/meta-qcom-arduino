@@ -1,0 +1,43 @@
+From: Thomas Karpiniec <tom@wendy.sh>
+Date: Fri, 18 Sep 2026 14:50:55 +1000
+Subject: [PATCH] net: stmmac: advertise integrated PCS interfaces to phylink
+
+stmmac_phylink_setup() adds interfaces reported by platform
+get_interfaces() and non-integrated PCS instances to
+config->supported_interfaces, but omits the integrated PCS.
+
+On qcom-ethqos with 2500BASE-X selected by firmware, this leaves SGMII
+out of the supported interface bitmap, causing phylink to remove the
+lower-speed modes of a switching PHY such as QCA8081.
+
+Add the integrated PCS interface bitmap to config->supported_interfaces.
+
+Fixes: 68cff4fff61f ("net: stmmac: add BASE-X support to integrated PCS")
+Cc: stable@vger.kernel.org # 7.0+
+Assisted-by: LLM sparse
+Signed-off-by: Thomas Karpiniec <tom@wendy.sh>
+Reviewed-by: Maxime Chevallier <maxime.chevallier@bootlin.com>
+Signed-off-by: Khem Raj <khem.raj@oss.qualcomm.com>
+
+Upstream-Status: Submitted [https://lore.kernel.org/all/SJ2PR11MB8401D53F5519472525156BA9E4872@SJ2PR11MB8401.namprd11.prod.outlook.com/]
+---
+ drivers/net/ethernet/stmicro/stmmac/stmmac_main.c | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c b/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c
+index 1350e92943ac..f956e0d2ec64 100644
+--- a/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c
++++ b/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c
+@@ -1414,6 +1414,12 @@ static int stmmac_phylink_setup(struct stmmac_priv *priv)
+ 		__set_bit(priv->plat->phy_interface,
+ 			  config->supported_interfaces);
+ 
++	/* If we have an integrated PCS, add the interfaces it supports. */
++	if (priv->integrated_pcs)
++		phy_interface_or(config->supported_interfaces,
++				 config->supported_interfaces,
++				 priv->integrated_pcs->pcs.supported_interfaces);
++
+ 	/* If we have an xpcs, it defines which PHY interfaces are supported. */
+ 	if (priv->hw->xpcs)
+ 		pcs = xpcs_to_phylink_pcs(priv->hw->xpcs);
